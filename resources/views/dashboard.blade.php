@@ -95,6 +95,7 @@
     <div class="max-w-7xl mx-auto mt-12 grid lg:grid-cols-3 gap-10">
 
         <!-- TOMBOL MULAI PENGARSIPAN -->
+        @if(auth()->user()->role === 'admin' || auth()->user()->role === 'keuangan') 
         <div class="lg:col-span-1">
             <a href="{{ route('pengarsipan') }}"
                class="block bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 text-white rounded-3xl shadow-2xl p-4 text-center transform hover:scale-105 transition-all duration-500 group">
@@ -103,6 +104,7 @@
                 <p class="text-lg mt-4 opacity-90">UP Bendahara • PNBP • SPM • Laporan Keuangan</p>
             </a>
         </div>
+        @endif
 
         <!-- 10 DOKUMEN TERBARU -->
         <div class="lg:col-span-2 bg-white rounded-3xl shadow-2xl p-8">

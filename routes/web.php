@@ -28,7 +28,7 @@ Route::get('/pengarsipan', function () {
 })->name('pengarsipan')->middleware('auth');
 
     // Hanya admin
-    Route::middleware('role:admin,staff')->group(function () {
+    Route::middleware('role:admin,keuangan')->group(function () {
         // Hirarki
         Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
         Route::get('/sub-categories/{subCategory:slug}', [CategoryController::class, 'subCategory'])->name('subcategories.show');
@@ -58,6 +58,9 @@ Route::get('/pengarsipan', function () {
 
     // CRUD (admin only)
 Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/pengarsipan', fn() => view('pengarsipan'))->name('pengarsipan');
+
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
@@ -92,11 +95,19 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/search', [SearchController::class, 'index'])->name('search')->middleware('auth');
 
     Route::resource('pengajuan', PengajuanController::class);
+    Route::get('/pengajuan/{pengajuan}', [PengajuanController::class, 'show'])->name('pengajuan.show')->middleware('auth');
+    Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
+    Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
+    Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
+    Route::get('/pengajuan/{pengajuan}/edit', [PengajuanController::class, 'edit'])->name('pengajuan.edit');
+    Route::put('/pengajuan/{pengajuan}', [PengajuanController::class, 'update'])->name('pengajuan.update');
+    Route::delete('/pengajuan/{pengajuan}', [PengajuanController::class, 'destroy'])->name('pengajuan.destroy');
 
     // Work List (untuk Keuangan / staff)
     Route::get('/worklist', [WorkListController::class, 'index'])->name('worklist.index');
     Route::get('/worklist/{pengajuan}/verifikasi', [WorkListController::class, 'verifikasi'])->name('worklist.verifikasi');
     Route::post('/worklist/{pengajuan}/verifikasi', [WorkListController::class, 'storeVerifikasi'])->name('worklist.storeVerifikasi');
+    
 });
 
 require __DIR__ . '/auth.php';

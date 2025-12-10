@@ -20,7 +20,7 @@ class RoleSeeder extends Seeder
         // Buat user contoh untuk setiap role
         foreach ($roles as $role) {
             $user = User::create([
-                'name' => ucfirst($role) . ' User',
+                'name' => ucfirst($role) . '',
                 'email' => $role . '@gmail.com',
                 'password' => bcrypt('password'),
                 'role' => $role,

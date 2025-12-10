@@ -191,6 +191,7 @@
 
     <!-- MENU UTAMA -->
     <nav class="p-4 space-y-1">
+
         <a href="{{ route('dashboard') }}" 
            class="flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 group
            {{ request()->routeIs('dashboard') ? 'bg-cyan-600 shadow-xl shadow-cyan-600/30 font-bold' : 'hover:bg-white/10' }}">
@@ -200,36 +201,37 @@
                 <i class="ml-auto fas fa-circle text-xs text-cyan-300 animate-pulse"></i>
             @endif
         </a>
+        
 
         <a href="{{ route('pengarsipan') }}" 
            class="flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 group font-bold
-           {{ request()->is('pengarsipan*') ? 'bg-gradient-to-r from-cyan-600 to-emerald-600 shadow-xl shadow-cyan-600/50' : 'hover:bg-white/10' }}">
+           {{ request()->is('pengarsipan') ? 'bg-cyan-600 shadow-xl shadow-cyan-600/30 font-bold' : 'hover:bg-white/10' }}">
             <i class="fas fa-folder-plus text-xl group-hover:scale-110 transition"></i>
             <span>Input Pengarsipan</span>
-            @if(request()->is('pengarsipan*'))
-                <i class="ml-auto fas fa-sparkles text-yellow-400 animate-pulse"></i>
-            @endif
         </a>
 
-        
+        @if(in_array(auth()->user()->role, ['program', 'berita', 'teknik', 'kmb', 'promo', 'umum', 'tata_usaha', 'pengembangan_usaha']))
+            <a href="{{ route('pengajuan.index') }}" class="flex items-center gap-4 py-4 px-5 rounded-xl hover:bg-cyan-800 transition 
+            {{ request()->is('pengajuan') ? 'bg-cyan-600 shadow-xl shadow-cyan-600/30 font-bold' : 'hover:bg-white/10' }}">
+                <i class="fas fa-paper-plane text-xl group-hover:scale-110 transition"></i>
+                <span>Pengajuan Saya</span>
+            </a>
+        @endif
+
+        @if(auth()->user()->role === 'admin' || auth()->user()->role === 'keuangan')
+            <a href="{{ route('worklist.index') }}" class="flex items-center gap-4 py-4 px-5 rounded-xl hover:bg-cyan-800 transition 
+            {{ request()->is('worklist.*') ? 'bg-cyan-600 shadow-xl shadow-cyan-600/30 font-bold' : 'hover:bg-white/10' }}">
+                <i class="fas fa-list-check text-xl group-hover:scale-110 transition"></i>
+                <span>Worklist Verifikasi</span>
+            </a>
+        @endif
+
+        @if(auth()->user()->role === 'admin')
         <a href="#" 
            class="flex items-center gap-4 px-5 py-4 rounded-2xl hover:bg-white/10 transition-all duration-300 group">
             <i class="fas fa-users-cog text-xl group-hover:scale-110 transition"></i>
             <span>Manajemen User</span>
         </a>
-
-        @if(in_array(auth()->user()->role, ['program', 'berita', 'teknik', 'kmb', 'promo', 'umum', 'tata_usaha', 'pengembangan_usaha']))
-            <a href="{{ route('pengajuan.index') }}" class="flex items-center gap-4 py-4 px-5 rounded-xl hover:bg-cyan-800 transition">
-                <i class="fas fa-paper-plane text-xl"></i>
-                <span class="font-medium">Pengajuan Saya</span>
-            </a>
-        @endif
-
-        @if(auth()->user()->role === 'keuangan')
-            <a href="{{ route('worklist.index') }}" class="flex items-center gap-4 py-4 px-5 rounded-xl hover:bg-cyan-800 transition">
-                <i class="fas fa-list-check text-xl"></i>
-                <span class="font-medium">Work List Verifikasi</span>
-            </a>
         @endif
     </nav>
 

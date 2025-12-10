@@ -21,6 +21,13 @@
             </p>
         </div>
 
+        {{-- <div class = 'fixed top-24 left-80 z-50'> 
+            <a href="{{ route('categories.up-bendahara') }}" 
+                class= "hover:bg-gray-500 text-gray-700 w-7 h-7 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition transform hover:scale-110">
+                <i class = "fas fa-arrow-left text-2xl" ></i>
+            </a>
+        </div> --}}
+
         <div class="flex gap-1 items-center">
             <!-- Filter Tahun -->
             <div class="bg-white rounded-2xl shadow-lg p-2 flex items-center">

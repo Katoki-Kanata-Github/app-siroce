@@ -5,18 +5,33 @@ namespace App\Http\Controllers;
 use App\Models\Pengajuan;
 use App\Models\Verifikasi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class WorkListController extends Controller
 {
+    // DAFTAR PENGAJUAN UNTUK KEUANGAN
     public function index()
     {
-        $pengajuans = Pengajuan::with('user')->latest()->get();
-        return view('worklist.index', compact('pengajuans'));
+        // Hanya role keuangan yang boleh akses
+        if (auth()->user()->role !== 'keuangan') {
+            abort(403);
+        }
+
+        $pengajuan = Pengajuan::with('user')
+            ->latest()
+            ->get();
+
+        return view('worklist.index', compact('pengajuan'));
     }
 
+    // FORM VERIFIKASI 18 ITEM
     public function verifikasi(Pengajuan $pengajuan)
     {
-        $checklist = [ // 18 item dari Excel kamu
+        if (auth()->user()->role !== 'keuangan') {
+            abort(403);
+        }
+
+        $checklist = [
             'Routing Slip',
             'Surat Tugas',
             'Pembebanan',
@@ -37,39 +52,61 @@ class WorkListController extends Controller
             'Bukti Pembayaran Hotel',
         ];
 
-        $verifikasi = Verifikasi::where('pengajuan_id', $pengajuan->id)->first() ?? new Verifikasi(['checklist' => array_fill_keys($checklist, ['lengkap' => false, 'keterangan' => ''])]);
+        // Ambil data verifikasi kalau sudah pernah diverifikasi
+        $verifikasi = Verifikasi::firstOrNew(['pengajuan_id' => $pengajuan->id]);
 
         return view('worklist.verifikasi', compact('pengajuan', 'verifikasi', 'checklist'));
     }
 
+    // SIMPAN HASIL VERIFIKASI
     public function storeVerifikasi(Request $request, Pengajuan $pengajuan)
     {
+        if (auth()->user()->role !== 'keuangan') {
+            abort(403);
+        }
+
         $request->validate([
-            'checklist.*.lengkap' => 'boolean',
-            'checklist.*.keterangan' => 'string|nullable',
+            'checklist.*.dokumen' => 'required|in:ada,tidak',
+            'checklist.*.ttd'     => 'required|in:lengkap,belum',
+            'checklist.*.keterangan' => 'nullable|string|max:255',
         ]);
 
-        $verifikasi = Verifikasi::updateOrCreate(
+        // Simpan semua checklist
+        $checklistData = [];
+        foreach ($request->checklist as $index => $item) {
+            $checklistData[$index] = [
+                'dokumen' => $item['dokumen'],
+                'ttd' => $item['ttd'],
+                'keterangan' => $item['keterangan'] ?? '',
+            ];
+        }
+
+        Verifikasi::updateOrCreate(
             ['pengajuan_id' => $pengajuan->id],
             [
                 'keuangan_id' => auth()->id(),
-                'checklist' => $request->checklist,
+                'checklist' => $checklistData,
             ]
         );
 
-        $allLengkap = true;
-        foreach ($request->checklist as $item) {
-            if (!$item['lengkap']) {
-                $allLengkap = false;
+        // CEK APAKAH SEMUA LENGKAP?
+        $semuaLengkap = true;
+        foreach ($checklistData as $item) {
+            if ($item['dokumen'] !== 'ada' || $item['ttd'] !== 'lengkap') {
+                $semuaLengkap = false;
                 break;
             }
         }
 
+        // UPDATE STATUS PENGAJUAN
         $pengajuan->update([
-            'status' => $allLengkap ? 'approved' : 'rejected',
-            'keterangan' => $allLengkap ? 'Verifikasi Lengkap' : 'Verifikasi Tidak Lengkap'
+            'status' => $semuaLengkap ? 'approved' : 'rejected',
+            'keterangan' => $semuaLengkap
+                ? 'Dokumen lengkap & tanda tangan sah — Disetujui'
+                : 'Ada dokumen/tanda tangan yang kurang — Ditolak',
         ]);
 
-        return redirect()->route('worklist.index')->with('success', 'Verifikasi berhasil!');
+        return redirect()->route('worklist.index')
+            ->with('success', 'Verifikasi berhasil disimpan! Status pengajuan diperbarui.');
     }
 }

@@ -14,9 +14,11 @@ return new class extends Migration
         Schema::create('verifikasis', function (Blueprint $table) {
             $table->id();
             $table->foreignId('pengajuan_id')->constrained()->onDelete('cascade');
-            $table->foreignId('keuangan_id')->constrained('users')->onDelete('cascade'); // user Keuangan yang verifikasi
-            $table->json('checklist'); // array 18 item: ['nama' => 'Routing Slip', 'lengkap' => true/false, 'keterangan' => 'text']
+            $table->foreignId('keuangan_id')->constrained('users')->onDelete('cascade');
+            $table->json('checklist');
             $table->timestamps();
+
+            $table->unique('pengajuan_id');
         });
     }
 
